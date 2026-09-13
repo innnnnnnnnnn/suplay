@@ -89,16 +89,15 @@ interface IptvLanguage {
 }
 
 const IPTV_LANGUAGES: IptvLanguage[] = [
-  { code: "tw", name: "台灣", emoji: "🇹🇼" },
-  { code: "cn", name: "中國", emoji: "🇨🇳" },
-  { code: "jp", name: "日本", emoji: "🇯🇵" },
-  { code: "kr", name: "韓國", emoji: "🇰🇷" },
-  { code: "us", name: "美國", emoji: "🇺🇸" },
-  { code: "gb", name: "英國", emoji: "🇬🇧" },
+  { code: "zho", name: "中", emoji: "🇨🇳" },
+  { code: "eng", name: "英", emoji: "🇬🇧" },
+  { code: "jpn", name: "日", emoji: "🇯🇵" },
+  { code: "kor", name: "韓", emoji: "🇰🇷" },
 ];
 
 export default function IptvPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const hlsRef = useRef<Hls | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [playlist, setPlaylist] = useState<any>(null);
   const [currentChannel, setCurrentChannel] = useState<any>(null);
@@ -257,8 +256,7 @@ export default function IptvPlayer() {
 
   const loadLanguage = (lang: IptvLanguage) => {
     setLanguageOpen(false);
-    // iptv-org country streams are CORS-enabled on raw.githubusercontent.com
-    loadPlaylistUrl(`${IPTV_ORG_COUNTRY}/${lang.code}.m3u`);
+    loadPlaylistUrl(`https://live.iptv-free.com/iptv/languages/${lang.code}.m3u`);
   };
 
   /** Load a playlist URL and then filter channels by group-title (case-insensitive). */
@@ -293,12 +291,18 @@ export default function IptvPlayer() {
   const playChannel = (channel: any) => {
     setCurrentChannel(channel);
     if (videoRef.current) {
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+      
       if (Hls.isSupported()) {
         const hls = new Hls();
+        hlsRef.current = hls;
         hls.loadSource(channel.url);
         hls.attachMedia(videoRef.current);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          videoRef.current?.play();
+          videoRef.current?.play().catch(e => console.log("Play failed", e));
           setIsPlaying(true);
         });
       } else if (videoRef.current.canPlayType("application/vnd.apple.mpegurl")) {
