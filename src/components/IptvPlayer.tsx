@@ -256,7 +256,8 @@ export default function IptvPlayer() {
 
   const loadLanguage = (lang: IptvLanguage) => {
     setLanguageOpen(false);
-    loadPlaylistUrl(`https://live.iptv-free.com/iptv/languages/${lang.code}.m3u`);
+    // Use iptv-org directly to bypass Cloudflare CORS blocks on iptv-free.com
+    loadPlaylistUrl(`https://iptv-org.github.io/iptv/languages/${lang.code}.m3u`);
   };
 
   /** Load a playlist URL and then filter channels by group-title (case-insensitive). */
